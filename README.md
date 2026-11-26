@@ -36,10 +36,4 @@ pkl eval app.pkl --external-resource-reader sops=pkl-reader-sops
 
 ## Build and release
 
-Run `pkl project resolve` and `pkl project package`. Pushing a version tag publishes the Pkl package and checksums to GitHub Releases and stores the same files in GitHub Packages as an OCI artifact.
-
-To download the OCI artifact, use ORAS and the version without the leading `v`.
-
-```sh
-oras pull ghcr.io/pklhub/pkl-k8s-app:0.25.0
-```
+Run `pkl project resolve` and `pkl project package`. Pushing a version tag publishes the Pkl package metadata, ZIP archive, and SHA-256 checksums to GitHub Releases.

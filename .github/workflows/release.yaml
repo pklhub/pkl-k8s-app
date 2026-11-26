@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  packages: write
 
 env:
   PKL_VERSION: '0.33.1'
@@ -29,24 +28,6 @@ jobs:
           pkl project resolve
           pkl test
           pkl project package
-      - uses: oras-project/setup-oras@v2
-        with:
-          version: 1.4.0
-      - name: Publish to GitHub Packages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          package="pkl-k8s-app@$version"
-          printf '%s' "$GH_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          cd ".out/$package"
-          oras push "ghcr.io/${GITHUB_REPOSITORY,,}:$version" \
-            --artifact-type application/vnd.pkl.package.v1 \
-            --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
-            "${package}:application/json" \
-            "$package.sha256:text/plain" \
-            "$package.zip:application/zip" \
-            "$package.zip.sha256:text/plain"
       - name: Publish Pkl release assets
         env:
           GH_TOKEN: ${{ github.token }}
