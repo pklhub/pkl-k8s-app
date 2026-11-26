@@ -1,4 +1,4 @@
-open module hpkl.app
+open module pklhub.app
 
 // import "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.0.1#/K8sResource.pkl"
 import "@k8s/K8sResource.pkl"

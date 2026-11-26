@@ -1,4 +1,4 @@
-name: GoReleaser
+name: Publish Pkl package
 
 on:
   push:
@@ -8,82 +8,54 @@ on:
 permissions:
   contents: write
   packages: write
-  
+
 env:
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  PKL_VERSION: 0.27.1
-  HPKL_VERSION: 0.9.0
+  PKL_VERSION: '0.33.1'
 
 jobs:
-  pkl:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set version
-        id: vars
+      - name: Install Pkl
         run: |
-          [[ "$GITHUB_REF" =~ ^refs/tags/v.*$ ]] && echo "tag=${GITHUB_REF#refs/*/v}" >> $GITHUB_OUTPUT || echo "tag=${GITHUB_REF#refs/*/}" >> $GITHUB_OUTPUT
-          echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT      
-      - name: Create bin dir
-        run: | 
-          mkdir -p $HOME/.local/bin
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-      - name: Download pkl-lang
-        run: | 
-          curl -sSL https://github.com/apple/pkl/releases/download/${PKL_VERSION}/pkl-linux-amd64 -o $HOME/.local/bin/pkl
-          chmod +x $HOME/.local/bin/pkl
-      - name: Replace baseUri
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/apple/pkl/releases/download/$PKL_VERSION/pkl-linux-amd64" -o "$HOME/.local/bin/pkl"
+          chmod +x "$HOME/.local/bin/pkl"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build Pkl package
         run: |
-          sed -i -e 's/package\:\/\/ghcr.io\/pklhub\/\\(name)/package\:\/\/pkg.hpkl.io\/\\(name)/g' PklProject
-      - name: Build & Publish
-        env:
-          PROJECT_VERSION: ${{ steps.vars.outputs.tag }}      
-        run: |
-          pkl project resolve --no-cache
-          pkl project package --no-cache
-          gh release upload v$PROJECT_VERSION .out/hpkl-k8s-app@$PROJECT_VERSION/hpkl-k8s-app@$PROJECT_VERSION.zip
-      - uses: actions/checkout@v4
+          export PROJECT_VERSION="${GITHUB_REF_NAME#v}"
+          pkl project resolve
+          pkl test
+          pkl project package
+      - uses: oras-project/setup-oras@v2
         with:
-          repository: pklhub/packages
-          ref: 'main'
-          token:  ${{ secrets.PUBLISH_TOKEN }}    
-          path: 'packages'
-      - name: Publish metadata
+          version: 1.4.0
+      - name: Publish to GitHub Packages
         env:
-          PROJECT_VERSION: ${{ steps.vars.outputs.tag }}      
+          GH_TOKEN: ${{ github.token }}
         run: |
-          cp .out/hpkl-k8s-app@$PROJECT_VERSION/hpkl-k8s-app@$PROJECT_VERSION packages/hpkl-k8s-app@$PROJECT_VERSION
-          cd packages
-          git config --global user.email "ci@hpkl.io"
-          git config --global user.name "Github Action"
-          git add hpkl-k8s-app@$PROJECT_VERSION
-          git commit -m "Relase hpkl-k8s-app@$PROJECT_VERSION"
-          git push
-  hpkl:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set version
-        id: vars
-        run: |
-          [[ "$GITHUB_REF" =~ ^refs/tags/v.*$ ]] && echo "tag=${GITHUB_REF#refs/*/v}" >> $GITHUB_OUTPUT || echo "tag=${GITHUB_REF#refs/*/}" >> $GITHUB_OUTPUT
-          echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT      
-      - name: Create bin dir
-        run: | 
-          mkdir -p $HOME/.local/bin
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
-      - name: Download pkl-lang
-        run: | 
-          curl -sSL https://github.com/apple/pkl/releases/download/${PKL_VERSION}/pkl-linux-amd64 -o $HOME/.local/bin/pkl
-          chmod +x $HOME/.local/bin/pkl
-      - name: Download hpkl
-        run:  |
-          curl -sSL https://github.com/pklhub/hpkl/releases/download/v${HPKL_VERSION}/hpkl_Linux_x86_64.tar.gz | tar -xz -C $HOME/.local/bin/ hpkl
-      - name: Build & Publish
+          version="${GITHUB_REF_NAME#v}"
+          package="pkl-k8s-app@$version"
+          printf '%s' "$GH_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          cd ".out/$package"
+          oras push "ghcr.io/${GITHUB_REPOSITORY,,}:$version" \
+            --artifact-type application/vnd.pkl.package.v1 \
+            --annotation "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            "${package}:application/json" \
+            "$package.sha256:text/plain" \
+            "$package.zip:application/zip" \
+            "$package.zip.sha256:text/plain"
+      - name: Publish Pkl release assets
         env:
-          PROJECT_VERSION: ${{ steps.vars.outputs.tag }}      
+          GH_TOKEN: ${{ github.token }}
         run: |
-          hpkl resolve
-          hpkl package
-          hpkl login -l ${{ github.actor }} -p ${{ secrets.PUBLISH_TOKEN }} ghcr.io
-          hpkl publish
+          package="pkl-k8s-app@${GITHUB_REF_NAME#v}"
+          assets=(".out/$package/$package"{,.sha256,.zip,.zip.sha256})
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" --clobber "${assets[@]}"
+            gh release edit "$GITHUB_REF_NAME" --draft=false
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes "${assets[@]}"
+          fi

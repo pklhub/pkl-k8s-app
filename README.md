@@ -1,30 +1,45 @@
-# hpkl-k8s-app
+# pkl-k8s-app
 
+Pkl modules for generating Kubernetes deployments, services, configuration, and secrets for Spring, frontend, and generic applications.
 
-hpkl-k8s-app is a repository providing a packaged set of Kubernetes (k8s) deployment configurations tailored for common application scenarios. It simplifies deployment of applications such as Spring-based backends, frontend apps, or any other typical application by offering pre-configured templates, secrets, and configurations with best practices.
+## Use the package
 
-## Features
+Choose a tag from [GitHub Releases](https://github.com/pklhub/pkl-k8s-app/releases). For a release tagged `v0.25.0`, add this dependency to your `PklProject`.
 
-* Default Deployments: Pre-configured Kubernetes manifests for:
+```pkl
+amends "pkl:Project"
 
-    * Spring-based applications
+dependencies {
+  ["k8s-app"] {
+    uri = "package://github.com/pklhub/pkl-k8s-app/releases/download/v0.25.0/pkl-k8s-app@0.25.0"
+  }
+}
+```
 
-    * Frontend applications
+Use the package in `app.pkl`.
 
-    * Generic application deployments
+```pkl
+amends "@k8s-app/SpringApplication.pkl"
 
-* Separation of Secrets and Configurations:
+applicationName = "example-app"
+```
 
-    * Ensures secrets are managed securely and separately from non-sensitive configurations.
+Run `pkl project resolve` and then `pkl eval app.pkl`. The Argo CD module defaults to a config management plugin named `pkl`. Set `config.pluginName` if your installation uses another name.
 
-* Configuration Typing:
+## Read SOPS files
 
-    * Strongly typed configurations for easier management and reduced errors.
+Register [pkl-reader-sops](https://github.com/pklhub/pkl-reader-sops) when evaluating modules that use the package's SOPS helpers. For example, import `@k8s-app/vals.pkl` and use `vals.sops.string("secrets.yaml", "db/password")`.
 
-* Modular Design:
+```sh
+pkl eval app.pkl --external-resource-reader sops=pkl-reader-sops
+```
 
-    * Easily adapt and extend for custom use cases.
+## Build and release
 
-* Best Practices:
+Run `pkl project resolve` and `pkl project package`. Pushing a version tag publishes the Pkl package and checksums to GitHub Releases and stores the same files in GitHub Packages as an OCI artifact.
 
-    * Follows Kubernetes best practices for security, scalability, and maintainability.
+To download the OCI artifact, use ORAS and the version without the leading `v`.
+
+```sh
+oras pull ghcr.io/pklhub/pkl-k8s-app:0.25.0
+```

@@ -1,4 +1,4 @@
-open module hpkl.app.frontend
+open module pklhub.app.frontend
 
 extends "Application.pkl"
 

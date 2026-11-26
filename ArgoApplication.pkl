@@ -1,4 +1,4 @@
-open module hpkl.argo.Application
+open module pklhub.argo.Application
 
 import "@k8s/apimachinery/pkg/apis/meta/v1/ObjectMeta.pkl"
 import "@k8s/K8sObject.pkl"
@@ -24,6 +24,7 @@ class Config {
   source: SourceConfig
   autoSync: Boolean = false
   syncWave: UInt8 = 1
+  pluginName: String = "pkl"
   pluginEnv: Listing<ArgoApplicationCRD.Env>
 }
 
@@ -50,7 +51,7 @@ argo: ArgoApplicationCRD = new {
       path = config.source.path
       targetRevision = config.source.targetRevision
       plugin = new {
-        name = "hpkl"
+        name = config.pluginName
         env = new {
           new {
             name = "ENV"

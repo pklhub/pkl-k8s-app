@@ -1,4 +1,4 @@
-open module hpkl.app.spring
+open module pklhub.app.spring
 
 extends "Application.pkl"
 

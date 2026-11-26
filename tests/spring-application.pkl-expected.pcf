@@ -2601,7 +2601,7 @@ examples {
               finalizers = null
               resourceVersion = null
               annotations {
-                ["checksum/config"] = "6fdf6bad4ac5c7eb69edbd2cb78f0a4df6f7ca2ff8f6d42f69cdc65cd07ab947"
+                ["checksum/config"] = "92f5f984eb48befc7fdf53594d6b3fdbc04e26b9ded6bd5f7e80c1d3e30794a3"
                 ["prometheus.io/scrape"] = "true"
                 ["prometheus.io/path"] = "/actuator/prometheus"
                 ["prometheus.io/port"] = "8081"

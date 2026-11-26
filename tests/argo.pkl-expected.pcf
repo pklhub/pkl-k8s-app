@@ -48,6 +48,7 @@ examples {
         }
         autoSync = false
         syncWave = 1
+        pluginName = "pkl"
         pluginEnv {}
       }
       argo {
@@ -97,7 +98,7 @@ examples {
                   value = "test"
                 }
               }
-              name = "hpkl"
+              name = "pkl"
               parameters = null
             }
             ref = null
