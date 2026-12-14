@@ -87,6 +87,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = "base-application"
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -107,6 +108,7 @@ examples {
               hostIPC = null
               topologySpreadConstraints = null
               volumes {}
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -118,41 +120,9 @@ examples {
               containers {
                 new {
                   volumeDevices = null
-                  image = "base-application:latest"
-                  imagePullPolicy = "IfNotPresent"
-                  livenessProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 3
-                    periodSeconds = 5
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = 10
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
+                  restartPolicyRules = null
                   stdin = null
                   terminationMessagePolicy = "FallbackToLogsOnError"
-                  terminationMessagePath = null
-                  workingDir = null
-                  resources {
-                    claims = null
-                    requests {
-                      ["cpu"] = "722m"
-                      ["memory"] = 122.mib
-                    }
-                    limits {
-                      ["cpu"] = "722m"
-                      ["memory"] = 122.mib
-                    }
-                  }
                   securityContext = null
                   startupProbe {
                     terminationGracePeriodSeconds = null
@@ -170,13 +140,6 @@ examples {
                       port = "mgmt"
                       host = null
                       httpHeaders = null
-                    }
-                  }
-                  env {
-                    new {
-                      name = "JAVA_TOOL_OPTIONS"
-                      value = ""
-                      valueFrom = null
                     }
                   }
                   ports {
@@ -202,13 +165,8 @@ examples {
                       hostPort = null
                     }
                   }
-                  restartPolicy = null
-                  command = null
                   volumeMounts {}
-                  args = null
                   lifecycle = null
-                  name = "app"
-                  tty = null
                   readinessProbe {
                     terminationGracePeriodSeconds = null
                     failureThreshold = 3
@@ -228,8 +186,53 @@ examples {
                     }
                   }
                   resizePolicy = null
-                  stdinOnce = null
                   envFrom = null
+                  image = "base-application:latest"
+                  imagePullPolicy = "IfNotPresent"
+                  livenessProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 3
+                    periodSeconds = 5
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = 10
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  terminationMessagePath = null
+                  workingDir = null
+                  resources {
+                    claims = null
+                    requests {
+                      ["cpu"] = "722m"
+                      ["memory"] = 122.mib
+                    }
+                    limits {
+                      ["cpu"] = "722m"
+                      ["memory"] = 122.mib
+                    }
+                  }
+                  env {
+                    new {
+                      name = "JAVA_TOOL_OPTIONS"
+                      value = ""
+                      valueFrom = null
+                    }
+                  }
+                  restartPolicy = null
+                  command = null
+                  args = null
+                  name = "app"
+                  tty = null
+                  stdinOnce = null
                 }
               }
               initContainers = null
@@ -361,6 +364,11 @@ examples {
         secrets = null
       }
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = ""
@@ -476,6 +484,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = "base-application"
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -496,6 +505,7 @@ examples {
               hostIPC = null
               topologySpreadConstraints = null
               volumes {}
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -507,41 +517,9 @@ examples {
               containers {
                 new {
                   volumeDevices = null
-                  image = "base-application:latest"
-                  imagePullPolicy = "IfNotPresent"
-                  livenessProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 3
-                    periodSeconds = 5
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = 10
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
+                  restartPolicyRules = null
                   stdin = null
                   terminationMessagePolicy = "FallbackToLogsOnError"
-                  terminationMessagePath = null
-                  workingDir = null
-                  resources {
-                    claims = null
-                    requests {
-                      ["cpu"] = "722m"
-                      ["memory"] = 122.mib
-                    }
-                    limits {
-                      ["cpu"] = "722m"
-                      ["memory"] = 122.mib
-                    }
-                  }
                   securityContext = null
                   startupProbe {
                     terminationGracePeriodSeconds = null
@@ -559,13 +537,6 @@ examples {
                       port = "mgmt"
                       host = null
                       httpHeaders = null
-                    }
-                  }
-                  env {
-                    new {
-                      name = "JAVA_TOOL_OPTIONS"
-                      value = "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.local.only=false -Dcom.sun.management.jmxremote.port=8082 -Dcom.sun.management.jmxremote.rmi.port=8082 -Djava.rmi.server.hostname=127.0.0.1 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:5005"
-                      valueFrom = null
                     }
                   }
                   ports {
@@ -605,13 +576,8 @@ examples {
                       hostPort = null
                     }
                   }
-                  restartPolicy = null
-                  command = null
                   volumeMounts {}
-                  args = null
                   lifecycle = null
-                  name = "app"
-                  tty = null
                   readinessProbe {
                     terminationGracePeriodSeconds = null
                     failureThreshold = 3
@@ -631,8 +597,53 @@ examples {
                     }
                   }
                   resizePolicy = null
-                  stdinOnce = null
                   envFrom = null
+                  image = "base-application:latest"
+                  imagePullPolicy = "IfNotPresent"
+                  livenessProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 3
+                    periodSeconds = 5
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = 10
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  terminationMessagePath = null
+                  workingDir = null
+                  resources {
+                    claims = null
+                    requests {
+                      ["cpu"] = "722m"
+                      ["memory"] = 122.mib
+                    }
+                    limits {
+                      ["cpu"] = "722m"
+                      ["memory"] = 122.mib
+                    }
+                  }
+                  env {
+                    new {
+                      name = "JAVA_TOOL_OPTIONS"
+                      value = "-Dcom.sun.management.jmxremote -Dcom.sun.management.jmxremote.authenticate=false -Dcom.sun.management.jmxremote.ssl=false -Dcom.sun.management.jmxremote.local.only=false -Dcom.sun.management.jmxremote.port=8082 -Dcom.sun.management.jmxremote.rmi.port=8082 -Djava.rmi.server.hostname=127.0.0.1 -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:5005"
+                      valueFrom = null
+                    }
+                  }
+                  restartPolicy = null
+                  command = null
+                  args = null
+                  name = "app"
+                  tty = null
+                  stdinOnce = null
                 }
               }
               initContainers = null
@@ -764,6 +775,11 @@ examples {
         secrets = null
       }
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = ""
@@ -895,6 +911,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = "base-application"
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -927,6 +944,7 @@ examples {
                   emptyDir = null
                   glusterfs = null
                   gcePersistentDisk = null
+                  image = null
                   photonPersistentDisk = null
                   azureDisk = null
                   cinder = null
@@ -975,6 +993,7 @@ examples {
                   emptyDir = null
                   glusterfs = null
                   gcePersistentDisk = null
+                  image = null
                   photonPersistentDisk = null
                   azureDisk = null
                   cinder = null
@@ -996,6 +1015,7 @@ examples {
                   hostPath = null
                 }
               }
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -1007,41 +1027,9 @@ examples {
               containers {
                 new {
                   volumeDevices = null
-                  image = "base-application:latest"
-                  imagePullPolicy = "IfNotPresent"
-                  livenessProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 3
-                    periodSeconds = 5
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = 10
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
+                  restartPolicyRules = null
                   stdin = null
                   terminationMessagePolicy = "FallbackToLogsOnError"
-                  terminationMessagePath = null
-                  workingDir = null
-                  resources {
-                    claims = null
-                    requests {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                    limits {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                  }
                   securityContext = null
                   startupProbe {
                     terminationGracePeriodSeconds = null
@@ -1059,18 +1047,6 @@ examples {
                       port = "mgmt"
                       host = null
                       httpHeaders = null
-                    }
-                  }
-                  env {
-                    new {
-                      name = "SPRING_CONFIG_ADDITIONAL_LOCATION"
-                      value = "/app/config/application.yaml,/app/secret/application.secrets.yaml"
-                      valueFrom = null
-                    }
-                    new {
-                      name = "JAVA_TOOL_OPTIONS"
-                      value = ""
-                      valueFrom = null
                     }
                   }
                   ports {
@@ -1096,8 +1072,6 @@ examples {
                       hostPort = null
                     }
                   }
-                  restartPolicy = null
-                  command = null
                   volumeMounts {
                     new {
                       mountPath = "/app/config"
@@ -1118,10 +1092,7 @@ examples {
                       subPathExpr = null
                     }
                   }
-                  args = null
                   lifecycle = null
-                  name = "app"
-                  tty = null
                   readinessProbe {
                     terminationGracePeriodSeconds = null
                     failureThreshold = 3
@@ -1141,8 +1112,58 @@ examples {
                     }
                   }
                   resizePolicy = null
-                  stdinOnce = null
                   envFrom = null
+                  image = "base-application:latest"
+                  imagePullPolicy = "IfNotPresent"
+                  livenessProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 3
+                    periodSeconds = 5
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = 10
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  terminationMessagePath = null
+                  workingDir = null
+                  resources {
+                    claims = null
+                    requests {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                    limits {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                  }
+                  env {
+                    new {
+                      name = "SPRING_CONFIG_ADDITIONAL_LOCATION"
+                      value = "/app/config/application.yaml,/app/secret/application.secrets.yaml"
+                      valueFrom = null
+                    }
+                    new {
+                      name = "JAVA_TOOL_OPTIONS"
+                      value = ""
+                      valueFrom = null
+                    }
+                  }
+                  restartPolicy = null
+                  command = null
+                  args = null
+                  name = "app"
+                  tty = null
+                  stdinOnce = null
                 }
               }
               initContainers = null
@@ -1274,6 +1295,11 @@ examples {
         secrets = null
       }
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = ""
@@ -1471,6 +1497,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = "base-application"
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -1491,6 +1518,7 @@ examples {
               hostIPC = null
               topologySpreadConstraints = null
               volumes {}
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -1502,41 +1530,9 @@ examples {
               containers {
                 new {
                   volumeDevices = null
-                  image = "base-application:latest"
-                  imagePullPolicy = "IfNotPresent"
-                  livenessProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 3
-                    periodSeconds = 5
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = 10
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
+                  restartPolicyRules = null
                   stdin = null
                   terminationMessagePolicy = "FallbackToLogsOnError"
-                  terminationMessagePath = null
-                  workingDir = null
-                  resources {
-                    claims = null
-                    requests {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                    limits {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                  }
                   securityContext = null
                   startupProbe {
                     terminationGracePeriodSeconds = null
@@ -1554,13 +1550,6 @@ examples {
                       port = "mgmt"
                       host = null
                       httpHeaders = null
-                    }
-                  }
-                  env {
-                    new {
-                      name = "JAVA_TOOL_OPTIONS"
-                      value = ""
-                      valueFrom = null
                     }
                   }
                   ports {
@@ -1586,13 +1575,8 @@ examples {
                       hostPort = null
                     }
                   }
-                  restartPolicy = null
-                  command = null
                   volumeMounts {}
-                  args = null
                   lifecycle = null
-                  name = "app"
-                  tty = null
                   readinessProbe {
                     terminationGracePeriodSeconds = null
                     failureThreshold = 3
@@ -1612,8 +1596,53 @@ examples {
                     }
                   }
                   resizePolicy = null
-                  stdinOnce = null
                   envFrom = null
+                  image = "base-application:latest"
+                  imagePullPolicy = "IfNotPresent"
+                  livenessProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 3
+                    periodSeconds = 5
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = 10
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  terminationMessagePath = null
+                  workingDir = null
+                  resources {
+                    claims = null
+                    requests {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                    limits {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                  }
+                  env {
+                    new {
+                      name = "JAVA_TOOL_OPTIONS"
+                      value = ""
+                      valueFrom = null
+                    }
+                  }
+                  restartPolicy = null
+                  command = null
+                  args = null
+                  name = "app"
+                  tty = null
+                  stdinOnce = null
                 }
               }
               initContainers = null
@@ -1765,6 +1794,11 @@ examples {
         secrets = null
       }
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = "Soft"
@@ -1900,6 +1934,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = "base-application"
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -1920,6 +1955,7 @@ examples {
               hostIPC = null
               topologySpreadConstraints = null
               volumes {}
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -1931,41 +1967,9 @@ examples {
               containers {
                 new {
                   volumeDevices = null
-                  image = "base-application:latest"
-                  imagePullPolicy = "IfNotPresent"
-                  livenessProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 3
-                    periodSeconds = 5
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = 10
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
+                  restartPolicyRules = null
                   stdin = null
                   terminationMessagePolicy = "FallbackToLogsOnError"
-                  terminationMessagePath = null
-                  workingDir = null
-                  resources {
-                    claims = null
-                    requests {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                    limits {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                  }
                   securityContext = null
                   startupProbe {
                     terminationGracePeriodSeconds = null
@@ -1983,13 +1987,6 @@ examples {
                       port = "mgmt"
                       host = null
                       httpHeaders = null
-                    }
-                  }
-                  env {
-                    new {
-                      name = "JAVA_TOOL_OPTIONS"
-                      value = ""
-                      valueFrom = null
                     }
                   }
                   ports {
@@ -2015,13 +2012,8 @@ examples {
                       hostPort = null
                     }
                   }
-                  restartPolicy = null
-                  command = null
                   volumeMounts {}
-                  args = null
                   lifecycle = null
-                  name = "app"
-                  tty = null
                   readinessProbe {
                     terminationGracePeriodSeconds = null
                     failureThreshold = 3
@@ -2041,8 +2033,53 @@ examples {
                     }
                   }
                   resizePolicy = null
-                  stdinOnce = null
                   envFrom = null
+                  image = "base-application:latest"
+                  imagePullPolicy = "IfNotPresent"
+                  livenessProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 3
+                    periodSeconds = 5
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = 10
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  terminationMessagePath = null
+                  workingDir = null
+                  resources {
+                    claims = null
+                    requests {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                    limits {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                  }
+                  env {
+                    new {
+                      name = "JAVA_TOOL_OPTIONS"
+                      value = ""
+                      valueFrom = null
+                    }
+                  }
+                  restartPolicy = null
+                  command = null
+                  args = null
+                  name = "app"
+                  tty = null
+                  stdinOnce = null
                 }
               }
               initContainers = null
@@ -2191,6 +2228,11 @@ examples {
         secrets = null
       }
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = "Hard"
@@ -2323,6 +2365,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = "base-application"
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -2343,6 +2386,7 @@ examples {
               hostIPC = null
               topologySpreadConstraints = null
               volumes {}
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -2354,6 +2398,59 @@ examples {
               containers {
                 new {
                   volumeDevices = null
+                  restartPolicyRules = null
+                  stdin = null
+                  terminationMessagePolicy = "FallbackToLogsOnError"
+                  securityContext = null
+                  startupProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 5
+                    periodSeconds = 20
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = null
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health/liveness"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  ports {
+                    new {
+                      protocol = null
+                      hostIP = null
+                      name = "mgmt"
+                      containerPort = 8081
+                      hostPort = null
+                    }
+                  }
+                  volumeMounts {}
+                  lifecycle = null
+                  readinessProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 3
+                    periodSeconds = 5
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = 10
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health/readiness"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  resizePolicy = null
+                  envFrom = null
                   image = "base-application:latest"
                   imagePullPolicy = "IfNotPresent"
                   livenessProbe {
@@ -2374,8 +2471,6 @@ examples {
                       httpHeaders = null
                     }
                   }
-                  stdin = null
-                  terminationMessagePolicy = "FallbackToLogsOnError"
                   terminationMessagePath = null
                   workingDir = null
                   resources {
@@ -2389,25 +2484,6 @@ examples {
                       ["memory"] = 128.mib
                     }
                   }
-                  securityContext = null
-                  startupProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 5
-                    periodSeconds = 20
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = null
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health/liveness"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
                   env {
                     new {
                       name = "JAVA_TOOL_OPTIONS"
@@ -2415,43 +2491,12 @@ examples {
                       valueFrom = null
                     }
                   }
-                  ports {
-                    new {
-                      protocol = null
-                      hostIP = null
-                      name = "mgmt"
-                      containerPort = 8081
-                      hostPort = null
-                    }
-                  }
                   restartPolicy = null
                   command = null
-                  volumeMounts {}
                   args = null
-                  lifecycle = null
                   name = "app"
                   tty = null
-                  readinessProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 3
-                    periodSeconds = 5
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = 10
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health/readiness"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
-                  resizePolicy = null
                   stdinOnce = null
-                  envFrom = null
                 }
               }
               initContainers = null
@@ -2515,6 +2560,11 @@ examples {
         secrets = null
       }
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = ""
@@ -2630,6 +2680,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = "base-application"
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -2662,6 +2713,7 @@ examples {
                   emptyDir = null
                   glusterfs = null
                   gcePersistentDisk = null
+                  image = null
                   photonPersistentDisk = null
                   azureDisk = null
                   cinder = null
@@ -2710,6 +2762,7 @@ examples {
                   emptyDir = null
                   glusterfs = null
                   gcePersistentDisk = null
+                  image = null
                   photonPersistentDisk = null
                   azureDisk = null
                   cinder = null
@@ -2731,6 +2784,7 @@ examples {
                   hostPath = null
                 }
               }
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -2742,41 +2796,9 @@ examples {
               containers {
                 new {
                   volumeDevices = null
-                  image = "base-application:latest"
-                  imagePullPolicy = "IfNotPresent"
-                  livenessProbe {
-                    terminationGracePeriodSeconds = null
-                    failureThreshold = 3
-                    periodSeconds = 5
-                    tcpSocket = null
-                    timeoutSeconds = null
-                    successThreshold = null
-                    initialDelaySeconds = 10
-                    exec = null
-                    grpc = null
-                    httpGet {
-                      path = "/actuator/health"
-                      scheme = null
-                      port = "mgmt"
-                      host = null
-                      httpHeaders = null
-                    }
-                  }
+                  restartPolicyRules = null
                   stdin = null
                   terminationMessagePolicy = "FallbackToLogsOnError"
-                  terminationMessagePath = null
-                  workingDir = null
-                  resources {
-                    claims = null
-                    requests {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                    limits {
-                      ["cpu"] = "500m"
-                      ["memory"] = 128.mib
-                    }
-                  }
                   securityContext = null
                   startupProbe {
                     terminationGracePeriodSeconds = null
@@ -2794,18 +2816,6 @@ examples {
                       port = "mgmt"
                       host = null
                       httpHeaders = null
-                    }
-                  }
-                  env {
-                    new {
-                      name = "SPRING_CONFIG_ADDITIONAL_LOCATION"
-                      value = "/app/config/application.yaml,/app/secret/application.secrets.yaml"
-                      valueFrom = null
-                    }
-                    new {
-                      name = "JAVA_TOOL_OPTIONS"
-                      value = ""
-                      valueFrom = null
                     }
                   }
                   ports {
@@ -2831,8 +2841,6 @@ examples {
                       hostPort = null
                     }
                   }
-                  restartPolicy = null
-                  command = null
                   volumeMounts {
                     new {
                       mountPath = "/app/config"
@@ -2853,10 +2861,7 @@ examples {
                       subPathExpr = null
                     }
                   }
-                  args = null
                   lifecycle = null
-                  name = "app"
-                  tty = null
                   readinessProbe {
                     terminationGracePeriodSeconds = null
                     failureThreshold = 3
@@ -2876,8 +2881,58 @@ examples {
                     }
                   }
                   resizePolicy = null
-                  stdinOnce = null
                   envFrom = null
+                  image = "base-application:latest"
+                  imagePullPolicy = "IfNotPresent"
+                  livenessProbe {
+                    terminationGracePeriodSeconds = null
+                    failureThreshold = 3
+                    periodSeconds = 5
+                    tcpSocket = null
+                    timeoutSeconds = null
+                    successThreshold = null
+                    initialDelaySeconds = 10
+                    exec = null
+                    grpc = null
+                    httpGet {
+                      path = "/actuator/health"
+                      scheme = null
+                      port = "mgmt"
+                      host = null
+                      httpHeaders = null
+                    }
+                  }
+                  terminationMessagePath = null
+                  workingDir = null
+                  resources {
+                    claims = null
+                    requests {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                    limits {
+                      ["cpu"] = "500m"
+                      ["memory"] = 128.mib
+                    }
+                  }
+                  env {
+                    new {
+                      name = "SPRING_CONFIG_ADDITIONAL_LOCATION"
+                      value = "/app/config/application.yaml,/app/secret/application.secrets.yaml"
+                      valueFrom = null
+                    }
+                    new {
+                      name = "JAVA_TOOL_OPTIONS"
+                      value = ""
+                      valueFrom = null
+                    }
+                  }
+                  restartPolicy = null
+                  command = null
+                  args = null
+                  name = "app"
+                  tty = null
+                  stdinOnce = null
                 }
               }
               initContainers = null
@@ -3009,6 +3064,11 @@ examples {
         secrets = null
       }
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = ""
