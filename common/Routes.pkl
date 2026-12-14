@@ -67,7 +67,7 @@ class HttpRouteRule {
 /// One `GRPCRoute` rule.
 class GrpcRouteRule {
   /// gRPC service/method match. Matches all traffic when null.
-  grpcMatch: GrpcMethodMatch?
+  grpcMatch: GrpcMethodMatch(service != null || method != null)?
 
   /// Backend Service. Defaults to the application's Service and its `grpc` port.
   backend: RouteBackend?
@@ -125,7 +125,7 @@ class HttpRouteEntry extends RouteEntry {
 /// One `GRPCRoute`. Either the short form (`grpcMatch`/`backend`/`filters` at the top level)
 /// or the full form (`rules`).
 class GrpcRouteEntry extends RouteEntry {
-  grpcMatch: GrpcMethodMatch?
+  grpcMatch: GrpcMethodMatch(service != null || method != null)?
   backend: RouteBackend?
   filters: Listing<GRPCRoute.RuleFilter>?
 

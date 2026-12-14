@@ -57,6 +57,28 @@ facts {
       }
     })).contains("Type constraint")
   }
+  ["HTTP route without an http Service port fails"] {
+    module.catch(() -> routes((base) {
+      http = null
+      httpRoutes {
+        ["root"] {}
+      }
+    })).contains("has no port named \"http\"")
+  }
+  ["noBackend rule without filters fails"] {
+    module.catch(() -> routes((base) {
+      httpRoutes {
+        ["root"] { noBackend = true }
+      }
+    })).contains("needs at least one filter")
+  }
+  ["Empty grpcMatch fails"] {
+    module.catch(() -> routes((base) {
+      grpcRoutes {
+        ["root"] { grpcMatch {} }
+      }
+    })).contains("Type constraint")
+  }
   ["Unknown parentRef alias fails"] {
     module.catch(() -> routes((base) {
       httpRoutes {
