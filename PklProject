@@ -11,7 +11,10 @@ package {
 
 dependencies {
   ["k8s"] {
-    uri = "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.1.1"
+    uri = "package://pkg.pkl-lang.org/pkl-k8s/k8s@1.3.0"
+  }
+  ["gateway"] {
+    uri = "package://pkg.pkl-lang.org/pkl-pantry/k8s.networking.gateway@1.0.0"
   }
 }
 
@@ -20,5 +23,6 @@ tests {
   "tests/basic.pkl"
   "tests/nginx.pkl"
   "tests/renderer.pkl"
+  "tests/routes.pkl"
   "tests/spring-application.pkl"
 }

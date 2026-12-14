@@ -26,51 +26,46 @@ applicationName = "example-app"
 
 Run `pkl project resolve` and then `pkl eval app.pkl`. The Argo CD module defaults to a config management plugin named `pkl`. Set `config.pluginName` if your installation uses another name.
 
-## Expose an application with a Gateway API HTTPRoute
+## Expose an application through Gateway API routes
 
-Every application module has an optional `httpRoute` field (a Gateway API `gateway.networking.k8s.io/v1` `HTTPRoute`, typed by `HTTPRoute.pkl`). It is not set by default, so applications that do not use it render exactly as before. When set, the route is rendered next to the other resources. The k8s Pkl package has no Gateway API types, so `HTTPRoute.pkl` defines a minimal subset: `parentRefs`, `hostnames`, and `rules` with `matches`, `filters`, `backendRefs` and `timeouts`.
+Applications can render Gateway API `HTTPRoute` and `GRPCRoute` resources. The resource types come from [`pkl-pantry/k8s.networking.gateway`](https://pkl-lang.org/package-docs/pkg.pkl-lang.org/pkl-pantry/k8s.networking.gateway/current/index.html); this package adds a short form with defaults. Nothing is rendered unless `httpRoutes` or `grpcRoutes` is set.
 
 ```pkl
 amends "@k8s-app/SpringApplication.pkl"
 
 applicationName = "example-app"
 
-httpRoute {
-  metadata {
-    name = applicationName
+routeParentRefs {
+  ["internal"] { name = "gateway-internal"; namespace = "gateway-system"; sectionName = "http" }
+  ["external"] { name = "gateway-external"; namespace = "gateway-system"; sectionName = "https" }
+}
+routeParentRefDefault = "internal"
+routeHostnames { "example-app.example.com" }
+
+httpRoutes {
+  // example-app-internal: PathPrefix "/" -> Service example-app, port "http"
+  ["root"] {}
+  // example-app-external-api
+  ["api"] {
+    parentRef = "external"
+    hostnames { "api.example.com" }
+    path { value = "/api" }
+    timeouts { request = "30s" }
   }
-  spec {
-    parentRefs {
-      new {
-        name = "example-gateway"
-        namespace = "gateway-system"
-      }
-    }
-    hostnames {
-      "app.example.com"
-    }
-    rules {
-      new {
-        matches {
-          new {
-            path {
-              value = "/"
-            }
-          }
-        }
-        backendRefs {
-          new {
-            name = applicationName
-            port = 8080
-          }
-        }
-      }
-    }
+}
+
+grpcRoutes {
+  ["root"] {
+    grpcMatch { service = "com.example.UserService" }
   }
 }
 ```
 
-`parentRefs` default to `group = "gateway.networking.k8s.io"` and `kind = "Gateway"`, `matches[].path` defaults to a `PathPrefix` match on `/`, and `backendRefs` default to `kind = "Service"`.
+- Route names: key `root` renders as `<applicationName>-<parentRef>`, other keys as `<applicationName>-<parentRef>-<key>`.
+- `parentRef` defaults to `routeParentRefDefault`; `hostnames` default to `routeHostnames`.
+- A route is either the short form (`path`, `backend`, `timeouts`, `filters` for one rule) or `rules` for several, not both.
+- `path` defaults to `PathPrefix` on `/`. `backend` defaults to the application's Service and its `http` port (`grpc` for gRPC routes). Set `noBackend = true` for filter-only rules such as redirects.
+- `filters` take the Gateway API filter types as they are.
 
 ## Read SOPS files
 

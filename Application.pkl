@@ -10,8 +10,11 @@ import "@k8s/api/core/v1/Service.pkl"
 import "@k8s/api/core/v1/ServiceAccount.pkl"
 import "@k8s/api/networking/v1/Ingress.pkl"
 
-import "HTTPRoute.pkl"
+import "@gateway/v1/HTTPRoute.pkl"
+import "@gateway/v1/GRPCRoute.pkl"
+
 import "renderer.pkl"
+import "common/Routes.pkl"
 
 import "common/Affinities.pkl"
 
@@ -158,11 +161,160 @@ deployment: Deployment = new {
 }
 
 ingress: Ingress?
-/// Optional Gateway API route. Not rendered unless set.
-httpRoute: HTTPRoute?
 service: Service?
 serviceAccount: ServiceAccount?
 additional: Mapping<String, K8sResource>
+
+/// Gateways that `httpRoutes` and `grpcRoutes` can attach to, keyed by a short alias.
+routeParentRefs: Mapping<String, Routes.ParentRef>
+
+/// Alias from `routeParentRefs` used by routes that do not set `parentRef`.
+routeParentRefDefault: String?
+
+/// Hostnames used by routes that do not set `hostnames`.
+routeHostnames: Listing<String>
+
+/// Gateway API `HTTPRoute`s, keyed by a short name. Key `root` renders as
+/// `<applicationName>-<parentRef>`, any other key as `<applicationName>-<parentRef>-<key>`.
+httpRoutes: Mapping<String, Routes.HttpRouteEntry>
+
+/// Gateway API `GRPCRoute`s. Same naming and defaults as `httpRoutes`.
+grpcRoutes: Mapping<String, Routes.GrpcRouteEntry>
+
+local function routeBackendForPort(portName: String): Routes.RouteBackend? =
+  let (ports = service?.spec?.ports?.toList() ?? List())
+    let (servicePort = ports.findOrNull((p) -> p.name == portName) ?? ports.firstOrNull)
+      if (servicePort == null) null
+      else new Routes.RouteBackend {
+        service = module.service.metadata.name!!
+        port = servicePort.port
+      }
+
+local function routeAlias(key: String, entry: Routes.RouteEntry): String =
+  entry.parentRef ?? routeParentRefDefault
+    ?? throw("Route \"\(key)\": no parentRef set and routeParentRefDefault is null")
+
+local function routeName(key: String, alias: String): String =
+  if (key == "root") "\(applicationName)-\(alias)" else "\(applicationName)-\(alias)-\(key)"
+
+local function routeParentRef(name: String, alias: String): Routes.ParentRef =
+  routeParentRefs.getOrNull(alias)
+    ?? throw("Route \"\(name)\": parentRef alias \"\(alias)\" is not in routeParentRefs (known: \(routeParentRefs.keys.join(", ")))")
+
+local function routeHostnamesFor(entry: Routes.RouteEntry): Listing<String>? =
+  let (hostnames = entry.hostnames ?? routeHostnames)
+    if (hostnames.isEmpty) null else hostnames
+
+local function routeBackendRefs(name: String, backend: Routes.RouteBackend?, filters: Listing?) =
+  if (backend == null && (filters?.isEmpty ?? true))
+    throw("Route \"\(name)\": each rule needs a backend or at least one filter")
+  else if (backend == null) null
+  else new Listing<Dynamic> { new { name = backend.service; port = backend.port } }
+
+local renderedHttpRoutes: List<HTTPRoute> = httpRoutes.toMap().entries.map((e) ->
+  let (alias = routeAlias(e.key, e.value))
+  let (resourceName = routeName(e.key, alias))
+  let (parent = routeParentRef(resourceName, alias))
+    new HTTPRoute {
+      metadata {
+        name = resourceName
+        labels {
+          ...module.commonLabels
+        }
+      }
+      spec {
+        parentRefs {
+          new {
+            name = parent.name
+            namespace = parent.namespace
+            sectionName = parent.sectionName
+          }
+        }
+        hostnames = routeHostnamesFor(e.value)
+        rules {
+          for (rule in e.value.effectiveRules) {
+            let (backend = rule.backend ?? (if (rule.noBackend) null else routeBackendForPort("http")))
+            let (refs = routeBackendRefs(resourceName, backend, rule.filters))
+              new {
+                matches {
+                  new {
+                    path {
+                      type = rule.path.type
+                      value = rule.path.value
+                    }
+                  }
+                }
+                when (refs != null) {
+                  backendRefs {
+                    for (ref in refs) {
+                      new {
+                        name = ref.name
+                        port = ref.port
+                      }
+                    }
+                  }
+                }
+                timeouts = rule.timeouts
+                filters = rule.filters
+              }
+          }
+        }
+      }
+    }
+)
+
+local renderedGrpcRoutes: List<GRPCRoute> = grpcRoutes.toMap().entries.map((e) ->
+  let (alias = routeAlias(e.key, e.value))
+  let (resourceName = routeName(e.key, alias))
+  let (parent = routeParentRef(resourceName, alias))
+    new GRPCRoute {
+      metadata {
+        name = resourceName
+        labels {
+          ...module.commonLabels
+        }
+      }
+      spec {
+        parentRefs {
+          new {
+            name = parent.name
+            namespace = parent.namespace
+            sectionName = parent.sectionName
+          }
+        }
+        hostnames = routeHostnamesFor(e.value)
+        rules {
+          for (rule in e.value.effectiveRules) {
+            let (backend = rule.backend ?? routeBackendForPort("grpc"))
+            let (refs = routeBackendRefs(resourceName, backend, rule.filters))
+              new {
+                when (rule.grpcMatch != null) {
+                  matches {
+                    new {
+                      method {
+                        service = rule.grpcMatch.service
+                        method = rule.grpcMatch.method
+                      }
+                    }
+                  }
+                }
+                when (refs != null) {
+                  backendRefs {
+                    for (ref in refs) {
+                      new {
+                        name = ref.name
+                        port = ref.port
+                      }
+                    }
+                  }
+                }
+                filters = rule.filters
+              }
+          }
+        }
+      }
+    }
+)
 
 affinity = new Affinities {
   podAntiAffinityConfig {
@@ -208,6 +360,9 @@ output {
       [Duration] = (duration: Duration) -> duration.isoString
     }
   }
-  value = (List(configMap, deployment, ingress, httpRoute, secret, service, serviceAccount) + additional?.toMap().values.toList()).filterNonNull()
+  value = (List(configMap, deployment, ingress, secret, service, serviceAccount)
+    + renderedHttpRoutes
+    + renderedGrpcRoutes
+    + additional?.toMap().values.toList()).filterNonNull()
 }
 

@@ -83,6 +83,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = null
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -103,6 +104,7 @@ examples {
               hostIPC = null
               topologySpreadConstraints = null
               volumes {}
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -114,11 +116,20 @@ examples {
               containers {
                 new {
                   volumeDevices = null
+                  restartPolicyRules = null
+                  stdin = null
+                  terminationMessagePolicy = null
+                  securityContext = null
+                  startupProbe = null
+                  ports = null
+                  volumeMounts {}
+                  lifecycle = null
+                  readinessProbe = null
+                  resizePolicy = null
+                  envFrom = null
                   image = "example-app:latest"
                   imagePullPolicy = "Always"
                   livenessProbe = null
-                  stdin = null
-                  terminationMessagePolicy = null
                   terminationMessagePath = null
                   workingDir = null
                   resources {
@@ -132,21 +143,13 @@ examples {
                       ["memory"] = 128.mib
                     }
                   }
-                  securityContext = null
-                  startupProbe = null
                   env = null
-                  ports = null
                   restartPolicy = null
                   command = null
-                  volumeMounts {}
                   args = null
-                  lifecycle = null
                   name = "app"
                   tty = null
-                  readinessProbe = null
-                  resizePolicy = null
                   stdinOnce = null
-                  envFrom = null
                 }
               }
               initContainers = null
@@ -174,10 +177,14 @@ examples {
         status = null
       }
       ingress = null
-      httpRoute = null
       service = null
       serviceAccount = null
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = ""
@@ -277,6 +284,7 @@ examples {
               hostNetwork = null
               readinessGates = null
               serviceAccountName = null
+              hostnameOverride = null
               imagePullSecrets = null
               priorityClassName = null
               hostAliases = null
@@ -297,6 +305,7 @@ examples {
               hostIPC = null
               topologySpreadConstraints = null
               volumes {}
+              resources = null
               ephemeralContainers = null
               serviceAccount = null
               priority = null
@@ -308,11 +317,20 @@ examples {
               containers {
                 new {
                   volumeDevices = null
+                  restartPolicyRules = null
+                  stdin = null
+                  terminationMessagePolicy = null
+                  securityContext = null
+                  startupProbe = null
+                  ports = null
+                  volumeMounts {}
+                  lifecycle = null
+                  readinessProbe = null
+                  resizePolicy = null
+                  envFrom = null
                   image = "app:latest"
                   imagePullPolicy = "Always"
                   livenessProbe = null
-                  stdin = null
-                  terminationMessagePolicy = null
                   terminationMessagePath = null
                   workingDir = null
                   resources {
@@ -323,21 +341,13 @@ examples {
                     }
                     limits = null
                   }
-                  securityContext = null
-                  startupProbe = null
                   env = null
-                  ports = null
                   restartPolicy = null
                   command = null
-                  volumeMounts {}
                   args = null
-                  lifecycle = null
                   name = "app"
                   tty = null
-                  readinessProbe = null
-                  resizePolicy = null
                   stdinOnce = null
-                  envFrom = null
                 }
               }
               initContainers = null
@@ -365,10 +375,14 @@ examples {
         status = null
       }
       ingress = null
-      httpRoute = null
       service = null
       serviceAccount = null
       additional {}
+      routeParentRefs {}
+      routeParentRefDefault = null
+      routeHostnames {}
+      httpRoutes {}
+      grpcRoutes {}
       affinity {
         podAntiAffinityConfig {
           preset = ""

@@ -1,0 +1,112 @@
+amends "pkl:test"
+
+import "@gateway/v1/HTTPRoute.pkl"
+import "@gateway/v1/GRPCRoute.pkl"
+
+import "../Application.pkl"
+import "../SpringApplication.pkl"
+
+local function routes(app: Application): String =
+  new YamlRenderer { isStream = true }
+    .renderValue(app.output.value.filter((r) -> r is HTTPRoute || r is GRPCRoute))
+
+local base = new SpringApplication {
+  applicationName = "example-app"
+  routeParentRefs {
+    ["internal"] {
+      name = "gateway-internal"
+      namespace = "gateway-system"
+      sectionName = "http"
+    }
+    ["external"] {
+      name = "gateway-external"
+      namespace = "gateway-system"
+      sectionName = "https"
+    }
+  }
+  routeParentRefDefault = "internal"
+  routeHostnames {
+    "example-app.example.com"
+  }
+}
+
+facts {
+  ["No routes by default"] {
+    (new SpringApplication {}).output.value.every((r) -> !(r is HTTPRoute || r is GRPCRoute))
+  }
+  ["Short form and rules are mutually exclusive"] {
+    module.catch(() -> routes((base) {
+      httpRoutes {
+        ["root"] {
+          path { value = "/api" }
+          rules { new {} }
+        }
+      }
+    })).contains("not both")
+  }
+  ["Unknown parentRef alias fails"] {
+    module.catch(() -> routes((base) {
+      httpRoutes {
+        ["root"] { parentRef = "missing" }
+      }
+    })).contains("not in routeParentRefs")
+  }
+}
+
+examples {
+  ["http route with defaults"] {
+    routes((base) {
+      httpRoutes {
+        ["root"] {}
+      }
+    })
+  }
+  ["http routes short and full form"] {
+    routes((base) {
+      httpRoutes {
+        ["api"] {
+          parentRef = "external"
+          hostnames { "api.example.com" }
+          path { value = "/api" }
+          timeouts { request = "30s" }
+        }
+        ["redirect"] {
+          rules {
+            new {
+              path { type = "Exact"; value = "/old" }
+              noBackend = true
+              filters {
+                new {
+                  type = "RequestRedirect"
+                  requestRedirect {
+                    path {
+                      type = "ReplaceFullPath"
+                      replaceFullPath = "/new"
+                    }
+                    statusCode = 301
+                  }
+                }
+              }
+            }
+            new {
+              path { value = "/static" }
+              backend {
+                service = "static-files"
+                port = 80
+              }
+            }
+          }
+        }
+      }
+    })
+  }
+  ["grpc route"] {
+    routes((base) {
+      grpcRoutes {
+        ["root"] {
+          grpcMatch { service = "com.example.UserService" }
+        }
+      }
+    })
+  }
+}

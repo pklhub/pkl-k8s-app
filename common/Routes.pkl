@@ -1,0 +1,138 @@
+/// Short-form Gateway API routes (`HTTPRoute`, `GRPCRoute`) rendered by `Application.pkl`.
+///
+/// Resource types come from `pkl-pantry/k8s.networking.gateway`; this module only adds
+/// a compact, defaults-driven way to describe the routes of one application.
+module pklhub.app.Routes
+
+import "@gateway/v1/HTTPRoute.pkl"
+import "@gateway/v1/GRPCRoute.pkl"
+
+/// Gateway a route attaches to, referenced by alias from `routeParentRefs`.
+class ParentRef {
+  /// Name of the Gateway.
+  name: String
+
+  /// Namespace of the Gateway. Defaults to the route's namespace.
+  namespace: String?
+
+  /// Listener on the Gateway, e.g. `https`.
+  sectionName: String?
+}
+
+/// Backend Service a rule forwards traffic to.
+class RouteBackend {
+  /// Name of the backend Service.
+  service: String
+
+  /// Port of the backend Service.
+  port: UInt16
+}
+
+/// HTTP path match.
+class RoutePathMatch {
+  type: "PathPrefix" | "Exact" | "RegularExpression" = "PathPrefix"
+
+  value: String = "/"
+}
+
+/// gRPC service/method match. At least one of `service` and `method` must be set.
+class GrpcMethodMatch {
+  /// Fully-qualified gRPC service name, e.g. `com.example.UserService`.
+  service: String?
+
+  /// gRPC method name within the service, e.g. `Login`.
+  method: String?
+}
+
+/// One `HTTPRoute` rule.
+class HttpRouteRule {
+  /// Path match. Defaults to a `PathPrefix` match on `/`.
+  path: RoutePathMatch = new {}
+
+  /// Backend Service. Defaults to the application's Service and its `http` port.
+  backend: RouteBackend?
+
+  /// Per-rule timeouts, e.g. `request = "500ms"`.
+  timeouts: HTTPRoute.Timeouts?
+
+  /// Gateway API filters (RequestRedirect, URLRewrite, header modifiers, mirror), passed through as-is.
+  filters: Listing<HTTPRoute.RuleFilter>?
+
+  /// Do not forward to the default backend (for filter-only rules such as RequestRedirect).
+  noBackend: Boolean = false
+}
+
+/// One `GRPCRoute` rule.
+class GrpcRouteRule {
+  /// gRPC service/method match. Matches all traffic when null.
+  grpcMatch: GrpcMethodMatch?
+
+  /// Backend Service. Defaults to the application's Service and its `grpc` port.
+  backend: RouteBackend?
+
+  /// Gateway API filters (header modifiers, RequestMirror), passed through as-is.
+  filters: Listing<GRPCRoute.RuleFilter>?
+}
+
+/// Fields shared by HTTP and gRPC route entries.
+abstract class RouteEntry {
+  /// Alias from `routeParentRefs`. Defaults to `routeParentRefDefault`.
+  parentRef: String?
+
+  /// Hostnames for this route. Defaults to `routeHostnames`.
+  hostnames: Listing<String>?
+}
+
+/// One `HTTPRoute`. Either the short form (one rule: `path`/`backend`/`timeouts`/`filters`
+/// at the top level) or the full form (`rules`).
+class HttpRouteEntry extends RouteEntry {
+  path: RoutePathMatch?
+  backend: RouteBackend?
+  timeouts: HTTPRoute.Timeouts?
+  filters: Listing<HTTPRoute.RuleFilter>?
+  noBackend: Boolean = false
+
+  /// Full form: explicit list of rules. Mutually exclusive with the short-form fields.
+  rules: Listing<HttpRouteRule>?
+
+  /// Rules as rendered: the explicit `rules`, or a single rule built from the short form.
+  hidden fixed effectiveRules: List<HttpRouteRule> =
+    let (e = this)
+      if (rules == null)
+        List(new HttpRouteRule {
+          path = e.path ?? new RoutePathMatch {}
+          backend = e.backend
+          timeouts = e.timeouts
+          filters = e.filters
+          noBackend = e.noBackend
+        })
+      else if (path != null || backend != null || timeouts != null || filters != null || noBackend)
+        throw("HTTP route: use either the short form (path/backend/timeouts/filters/noBackend) or `rules`, not both")
+      else
+        rules.toList()
+}
+
+/// One `GRPCRoute`. Either the short form (`grpcMatch`/`backend`/`filters` at the top level)
+/// or the full form (`rules`).
+class GrpcRouteEntry extends RouteEntry {
+  grpcMatch: GrpcMethodMatch?
+  backend: RouteBackend?
+  filters: Listing<GRPCRoute.RuleFilter>?
+
+  /// Full form: explicit list of rules. Mutually exclusive with the short-form fields.
+  rules: Listing<GrpcRouteRule>?
+
+  /// Rules as rendered: the explicit `rules`, or a single rule built from the short form.
+  hidden fixed effectiveRules: List<GrpcRouteRule> =
+    let (e = this)
+      if (rules == null)
+        List(new GrpcRouteRule {
+          grpcMatch = e.grpcMatch
+          backend = e.backend
+          filters = e.filters
+        })
+      else if (grpcMatch != null || backend != null || filters != null)
+        throw("gRPC route: use either the short form (grpcMatch/backend/filters) or `rules`, not both")
+      else
+        rules.toList()
+}
