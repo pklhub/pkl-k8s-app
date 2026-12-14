@@ -10,6 +10,7 @@ import "@k8s/api/core/v1/Service.pkl"
 import "@k8s/api/core/v1/ServiceAccount.pkl"
 import "@k8s/api/networking/v1/Ingress.pkl"
 
+import "HTTPRoute.pkl"
 import "renderer.pkl"
 
 import "common/Affinities.pkl"
@@ -157,6 +158,8 @@ deployment: Deployment = new {
 }
 
 ingress: Ingress?
+/// Optional Gateway API route. Not rendered unless set.
+httpRoute: HTTPRoute?
 service: Service?
 serviceAccount: ServiceAccount?
 additional: Mapping<String, K8sResource>
@@ -205,6 +208,6 @@ output {
       [Duration] = (duration: Duration) -> duration.isoString
     }
   }
-  value = (List(configMap, deployment, ingress, secret, service, serviceAccount) + additional?.toMap().values.toList()).filterNonNull()
+  value = (List(configMap, deployment, ingress, httpRoute, secret, service, serviceAccount) + additional?.toMap().values.toList()).filterNonNull()
 }
 

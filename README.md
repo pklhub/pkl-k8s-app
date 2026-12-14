@@ -26,6 +26,52 @@ applicationName = "example-app"
 
 Run `pkl project resolve` and then `pkl eval app.pkl`. The Argo CD module defaults to a config management plugin named `pkl`. Set `config.pluginName` if your installation uses another name.
 
+## Expose an application with a Gateway API HTTPRoute
+
+Every application module has an optional `httpRoute` field (a Gateway API `gateway.networking.k8s.io/v1` `HTTPRoute`, typed by `HTTPRoute.pkl`). It is not set by default, so applications that do not use it render exactly as before. When set, the route is rendered next to the other resources. The k8s Pkl package has no Gateway API types, so `HTTPRoute.pkl` defines a minimal subset: `parentRefs`, `hostnames`, and `rules` with `matches`, `filters`, `backendRefs` and `timeouts`.
+
+```pkl
+amends "@k8s-app/SpringApplication.pkl"
+
+applicationName = "example-app"
+
+httpRoute {
+  metadata {
+    name = applicationName
+  }
+  spec {
+    parentRefs {
+      new {
+        name = "example-gateway"
+        namespace = "gateway-system"
+      }
+    }
+    hostnames {
+      "app.example.com"
+    }
+    rules {
+      new {
+        matches {
+          new {
+            path {
+              value = "/"
+            }
+          }
+        }
+        backendRefs {
+          new {
+            name = applicationName
+            port = 8080
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+`parentRefs` default to `group = "gateway.networking.k8s.io"` and `kind = "Gateway"`, `matches[].path` defaults to a `PathPrefix` match on `/`, and `backendRefs` default to `kind = "Service"`.
+
 ## Read SOPS files
 
 Register [pkl-reader-sops](https://github.com/pklhub/pkl-reader-sops) when evaluating modules that use the package's SOPS helpers. For example, import `@k8s-app/vals.pkl` and use `vals.sops.string("secrets.yaml", "db/password")`.
