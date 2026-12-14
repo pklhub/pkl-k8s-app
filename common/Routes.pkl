@@ -7,6 +7,8 @@ module pklhub.app.Routes
 import "@gateway/v1/HTTPRoute.pkl"
 import "@gateway/v1/GRPCRoute.pkl"
 
+import "../gateway/envoy/BackendTrafficPolicy.pkl"
+
 /// Gateway a route attaches to, referenced by alias from `routeParentRefs`.
 class ParentRef {
   /// Name of the Gateway.
@@ -81,6 +83,14 @@ abstract class RouteEntry {
 
   /// Hostnames for this route. Defaults to `routeHostnames`.
   hostnames: Listing<String>?
+
+  /// Optional Envoy Gateway `BackendTrafficPolicy` for this route only, rendered as
+  /// `<route name>-backend-traffic`. Its target is set to the route; `targetRef`,
+  /// `targetRefs` and `targetSelectors` must be left unset.
+  /// HTTPRoute rule `timeouts` take precedence over policy timeouts.
+  backendTrafficPolicy: BackendTrafficPolicy.Spec(
+    targetRef == null && targetRefs == null && targetSelectors == null
+  )?
 }
 
 /// One `HTTPRoute`. Either the short form (one rule: `path`/`backend`/`timeouts`/`filters`

@@ -3,12 +3,14 @@ amends "pkl:test"
 import "@gateway/v1/HTTPRoute.pkl"
 import "@gateway/v1/GRPCRoute.pkl"
 
+import "../gateway/envoy/BackendTrafficPolicy.pkl"
+
 import "../Application.pkl"
 import "../SpringApplication.pkl"
 
 local function routes(app: Application): String =
   new YamlRenderer { isStream = true }
-    .renderValue(app.output.value.filter((r) -> r is HTTPRoute || r is GRPCRoute))
+    .renderValue(app.output.value.filter((r) -> r is HTTPRoute || r is GRPCRoute || r is BackendTrafficPolicy))
 
 local base = new SpringApplication {
   applicationName = "example-app"
@@ -43,6 +45,17 @@ facts {
         }
       }
     })).contains("not both")
+  }
+  ["Policy must not set its own target"] {
+    module.catch(() -> routes((base) {
+      httpRoutes {
+        ["root"] {
+          backendTrafficPolicy {
+            targetRefs { new { group = "gateway.networking.k8s.io"; kind = "HTTPRoute"; name = "other" } }
+          }
+        }
+      }
+    })).contains("Type constraint")
   }
   ["Unknown parentRef alias fails"] {
     module.catch(() -> routes((base) {
@@ -105,6 +118,34 @@ examples {
       grpcRoutes {
         ["root"] {
           grpcMatch { service = "com.example.UserService" }
+        }
+      }
+    })
+  }
+  ["routes with backend traffic policy"] {
+    routes((base) {
+      httpRoutes {
+        ["root"] {
+          backendTrafficPolicy {
+            retry {
+              numRetries = 3
+            }
+            timeout {
+              http {
+                requestTimeout = "10s"
+              }
+            }
+          }
+        }
+      }
+      grpcRoutes {
+        ["root"] {
+          parentRef = "external"
+          backendTrafficPolicy {
+            loadBalancer {
+              type = "LeastRequest"
+            }
+          }
         }
       }
     })

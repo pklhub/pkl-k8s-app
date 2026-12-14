@@ -66,6 +66,18 @@ grpcRoutes {
 - A route is either the short form (`path`, `backend`, `timeouts`, `filters` for one rule) or `rules` for several, not both.
 - `path` defaults to `PathPrefix` on `/`. `backend` defaults to the application's Service and its `http` port (`grpc` for gRPC routes). Set `noBackend = true` for filter-only rules such as redirects.
 - `filters` take the Gateway API filter types as they are.
+- `backendTrafficPolicy` (Envoy Gateway) renders a `BackendTrafficPolicy` named `<route name>-backend-traffic` that targets only that route. Leave `targetRef`, `targetRefs` and `targetSelectors` unset. The module `gateway/envoy/BackendTrafficPolicy.pkl` is generated from the Envoy Gateway v1.9.0 CRD with `pkl-pantry/k8s.contrib.crd`.
+
+```pkl
+httpRoutes {
+  ["root"] {
+    backendTrafficPolicy {
+      retry { numRetries = 3 }
+      timeout { http { requestTimeout = "10s" } }
+    }
+  }
+}
+```
 
 ## Read SOPS files
 

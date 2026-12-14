@@ -111,4 +111,79 @@ examples {
               service: com.example.UserService
     """
   }
+  ["routes with backend traffic policy"] {
+    """
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: HTTPRoute
+      metadata:
+        labels:
+          app: example-app
+          app.kubernetes.io/name: example-app
+        name: example-app-internal
+      spec:
+        hostnames:
+        - example-app.example.com
+        parentRefs:
+        - name: gateway-internal
+          namespace: gateway-system
+          sectionName: http
+        rules:
+        - backendRefs:
+          - name: example-app
+            port: 8080
+          matches:
+          - path:
+              type: PathPrefix
+              value: /
+    - apiVersion: gateway.networking.k8s.io/v1
+      kind: GRPCRoute
+      metadata:
+        labels:
+          app: example-app
+          app.kubernetes.io/name: example-app
+        name: example-app-external
+      spec:
+        hostnames:
+        - example-app.example.com
+        parentRefs:
+        - name: gateway-external
+          namespace: gateway-system
+          sectionName: https
+        rules:
+        - backendRefs:
+          - name: example-app
+            port: 9090
+    - apiVersion: gateway.envoyproxy.io/v1alpha1
+      kind: BackendTrafficPolicy
+      metadata:
+        labels:
+          app: example-app
+          app.kubernetes.io/name: example-app
+        name: example-app-internal-backend-traffic
+      spec:
+        retry:
+          numRetries: 3
+        targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: example-app-internal
+        timeout:
+          http:
+            requestTimeout: 10s
+    - apiVersion: gateway.envoyproxy.io/v1alpha1
+      kind: BackendTrafficPolicy
+      metadata:
+        labels:
+          app: example-app
+          app.kubernetes.io/name: example-app
+        name: example-app-external-backend-traffic
+      spec:
+        loadBalancer:
+          type: LeastRequest
+        targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: GRPCRoute
+          name: example-app-external
+    """
+  }
 }

@@ -15,6 +15,7 @@ import "@gateway/v1/GRPCRoute.pkl"
 
 import "renderer.pkl"
 import "common/Routes.pkl"
+import "gateway/envoy/BackendTrafficPolicy.pkl"
 
 import "common/Affinities.pkl"
 
@@ -211,6 +212,37 @@ local function routeBackendRefs(name: String, backend: Routes.RouteBackend?, fil
   else if (backend == null) null
   else new Listing<Dynamic> { new { name = backend.service; port = backend.port } }
 
+local function routeBackendTrafficPolicy(
+  key: String,
+  entry: Routes.RouteEntry,
+  routeKind: "HTTPRoute" | "GRPCRoute"
+): BackendTrafficPolicy? =
+  if (entry.backendTrafficPolicy == null) null
+  else
+    let (resourceName = routeName(key, routeAlias(key, entry)))
+      new BackendTrafficPolicy {
+        metadata {
+          name = "\(resourceName)-backend-traffic"
+          labels {
+            ...module.commonLabels
+          }
+        }
+        spec = (entry.backendTrafficPolicy) {
+          targetRefs {
+            new {
+              group = "gateway.networking.k8s.io"
+              kind = routeKind
+              name = resourceName
+            }
+          }
+        }
+      }
+
+local renderedRoutePolicies: List<BackendTrafficPolicy> =
+  (httpRoutes.toMap().entries.map((e) -> routeBackendTrafficPolicy(e.key, e.value, "HTTPRoute"))
+    + grpcRoutes.toMap().entries.map((e) -> routeBackendTrafficPolicy(e.key, e.value, "GRPCRoute")))
+    .filterNonNull()
+
 local renderedHttpRoutes: List<HTTPRoute> = httpRoutes.toMap().entries.map((e) ->
   let (alias = routeAlias(e.key, e.value))
   let (resourceName = routeName(e.key, alias))
@@ -363,6 +395,7 @@ output {
   value = (List(configMap, deployment, ingress, secret, service, serviceAccount)
     + renderedHttpRoutes
     + renderedGrpcRoutes
+    + renderedRoutePolicies
     + additional?.toMap().values.toList()).filterNonNull()
 }
 
